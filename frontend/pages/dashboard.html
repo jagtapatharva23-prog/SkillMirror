@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO -->
+  <title>Dashboard — SkillMirror</title>
+  <meta name="description" content="Your personalised SkillMirror dashboard — career guidance, study plans, skill gap analysis and job listings for MITAOE students." />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    /* Tailwind configuration — matches auth.html exactly. */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50:  "#eff6ff",
+              100: "#dbeafe",
+              500: "#3b82f6",
+              600: "#1d4ed8",
+              700: "#1e40af",
+              800: "#1e3a8a",
+              900: "#1e2e6b",
+            },
+            teal: {
+              400: "#2dd4bf",
+              500: "#14b8a6",
+              600: "#0d9488",
+            },
+          },
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── Base font ───────────────────────────────────────────── */
+    body { font-family: "Inter", sans-serif; }
+
+    /* ── Sidebar slide transition ────────────────────────────── */
+    #mobile-sidebar {
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Progress ring animation ─────────────────────────────── */
+    #progress-ring-fill {
+      transition: stroke-dashoffset 0.8s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* ── Section fade-in ─────────────────────────────────────── */
+    .section-panel {
+      animation: sectionFadeIn 0.25s ease;
+    }
+    @keyframes sectionFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0);   }
+    }
+
+    /* ── Scrollable main area on desktop ─────────────────────── */
+    @media (min-width: 1024px) {
+      #main-content { overflow-y: auto; }
+    }
+  </style>
+</head>
+
+<!-- ================================================================
+     BODY — flex column on all screens
+================================================================ -->
+<body class="bg-gray-50 min-h-screen flex flex-col text-gray-800">
+
+  <!-- ════════════════════════════════════════════════════════════
+       TOP BAR
+       Matches the brand gradient from auth.html.
+  ═════════════════════════════════════════════════════════════ -->
+  <header class="bg-gradient-to-r from-brand-900 via-brand-700 to-teal-600 text-white py-3 px-4 flex items-center justify-between shadow-md shrink-0 z-30">
+
+    <!-- Left: hamburger (mobile only) + logo -->
+    <div class="flex items-center gap-3">
+      <!-- Hamburger — visible only on small screens -->
+      <button
+        id="menu-btn"
+        aria-label="Open navigation menu"
+        class="lg:hidden p-1.5 rounded-lg hover:bg-white/20 transition"
+      >
+        <!-- Three-line icon -->
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <!-- Logo mark + name -->
+      <div class="flex items-center gap-2">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="rgba(255,255,255,0.15)"/>
+          <path d="M18 8 L28 28 H8 Z" fill="rgba(255,255,255,0.9)"/>
+          <circle cx="18" cy="14" r="3" fill="#2dd4bf"/>
+        </svg>
+        <span class="text-lg font-extrabold tracking-tight">SkillMirror</span>
+      </div>
+    </div>
+
+    <!-- Right: student name + logout -->
+    <div class="flex items-center gap-3">
+      <span id="topbar-student-name" class="hidden sm:inline text-sm font-medium text-white/80">Loading…</span>
+      <button
+        class="logout-btn text-sm font-semibold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg transition"
+        aria-label="Log out"
+      >
+        Log Out
+      </button>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════════════
+       PAGE BODY — sidebar + main content
+  ═════════════════════════════════════════════════════════════ -->
+  <div class="flex flex-1 min-h-0 relative">
+
+    <!-- ── Mobile sidebar overlay ──────────────────────────────── -->
+    <div
+      id="sidebar-overlay"
+      class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ════════════════════════════════════════════════════════
+         LEFT SIDEBAR
+         - On large screens: always visible, fixed width.
+         - On small screens: slide-in from left (-translate-x-full by default).
+    ═══════════════════════════════════════════════════════════ -->
+    <nav
+      id="mobile-sidebar"
+      aria-label="Main navigation"
+      class="
+        fixed top-0 left-0 h-full w-64 z-50
+        bg-gradient-to-b from-brand-900 to-brand-800
+        text-white flex flex-col pt-16 pb-6 shadow-xl
+        -translate-x-full
+        lg:static lg:translate-x-0 lg:w-60 lg:shrink-0 lg:pt-6 lg:z-auto lg:shadow-none
+      "
+    >
+      <!-- Close button — mobile only -->
+      <button
+        onclick="closeMobileSidebar()"
+        aria-label="Close navigation menu"
+        class="lg:hidden absolute top-4 right-4 p-1.5 rounded-lg hover:bg-white/20 transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Nav label -->
+      <p class="px-5 text-xs font-bold uppercase tracking-widest text-white/50 mb-3">Menu</p>
+
+      <!-- Navigation links -->
+      <ul class="flex-1 space-y-0.5 px-3">
+
+        <!-- 1. Profile Dashboard -->
+        <li>
+          <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition hover:bg-white/20"
+             data-section="overview" aria-label="Profile Dashboard section">
+            <!-- Icon: home -->
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9"/>
+            </svg>
+            Profile Dashboard
+          </a>
+        </li>
+
+        <!-- 2. Career Recommendations -->
+        <li>
+          <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition hover:bg-white/20"
+             data-section="career" aria-label="Career Recommendations section">
+            <!-- Icon: briefcase -->
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            Career Recommendations
+          </a>
+        </li>
+
+        <!-- 3. Study Plan -->
+        <li>
+          <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition hover:bg-white/20"
+             data-section="study-plan" aria-label="Study Plan section">
+            <!-- Icon: clipboard -->
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6m-6 4h6"/>
+            </svg>
+            Study Plan
+          </a>
+        </li>
+
+        <!-- 4. Courses -->
+        <li>
+          <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition hover:bg-white/20"
+             data-section="courses" aria-label="Courses section">
+            <!-- Icon: book open -->
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            Courses
+          </a>
+        </li>
+
+        <!-- 5. Jobs -->
+        <li>
+          <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition hover:bg-white/20"
+             data-section="jobs" aria-label="Jobs section">
+            <!-- Icon: search/magnifying glass -->
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+            </svg>
+            Jobs
+          </a>
+        </li>
+
+        <!-- 6. Progress Tracking -->
+        <li>
+          <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition hover:bg-white/20"
+             data-section="progress" aria-label="Progress Tracking section">
+            <!-- Icon: chart bar -->
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            Progress Tracking
+          </a>
+        </li>
+
+        <!-- 7. AI Assistant (placeholder) -->
+        <li>
+          <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition hover:bg-white/20"
+             data-section="ai-assistant" aria-label="AI Assistant section">
+            <!-- Icon: sparkles -->
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3l1.5 4.5L11 9l-4.5 1.5L5 15l-1.5-4.5L-1 9l4.5-1.5z M19 13l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+            </svg>
+            AI Assistant
+            <span class="ml-auto px-1.5 py-0.5 bg-teal-500 text-white text-xs rounded-full font-semibold">Soon</span>
+          </a>
+        </li>
+
+      </ul>
+
+      <!-- Sidebar footer: logout -->
+      <div class="px-3 pt-4 border-t border-white/20 mt-2">
+        <button
+          class="logout-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-white/20 transition text-left"
+          aria-label="Log out"
+        >
+          <!-- Icon: logout -->
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          Log Out
+        </button>
+      </div>
+    </nav>
+
+    <!-- ════════════════════════════════════════════════════════
+         MAIN CONTENT AREA
+    ═══════════════════════════════════════════════════════════ -->
+    <main id="main-content" class="flex-1 min-w-0 overflow-y-auto">
+      <div class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+
+        <!-- ════════════════════════════════════════════════════
+             SECTION 1 — PROFILE DASHBOARD
+        ═════════════════════════════════════════════════════ -->
+        <section id="section-overview" class="section-panel" aria-labelledby="heading-overview">
+
+          <!-- Section heading -->
+          <h1 id="heading-overview" class="text-2xl font-extrabold text-brand-800 mb-1">
+            Profile Dashboard
+          </h1>
+          <p class="text-gray-500 text-sm mb-6">Welcome back, <span id="welcome-name">Student</span>! Here is your personalised dashboard. All recommendations are guidance only.</p>
+
+          <!-- ── Profile Card ─────────────────────────────────── -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 border-b border-gray-100 pb-3">
+              <div>
+                <h2 class="text-base font-bold text-gray-800">Your profile</h2>
+                <p class="text-xs text-gray-400">Account and self-declared study details</p>
+              </div>
+              <!-- Action buttons -->
+              <div id="profile-actions" class="hidden flex flex-wrap items-center gap-2">
+                <a
+                  href="profile-setup.html?mode=edit"
+                  id="edit-profile-btn"
+                  class="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold text-xs rounded-lg transition border border-blue-200"
+                >
+                  Edit profile
+                </a>
+                <button
+                  type="button"
+                  id="delete-profile-btn"
+                  class="px-3 py-1.5 bg-red-50 text-red-700 hover:bg-red-100 font-semibold text-xs rounded-lg transition border border-red-200"
+                >
+                  Delete my profile data
+                </button>
+              </div>
+            </div>
+
+            <!-- Loading spinner -->
+            <div id="profile-loading" class="flex items-center gap-2 text-gray-400 text-sm py-4">
+              <svg class="animate-spin w-4 h-4 text-brand-600" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+              </svg>
+              Loading your profile…
+            </div>
+
+            <!-- Friendly error (shown instead of data when server fails for non-401 reasons) -->
+            <div id="profile-error" class="hidden bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm rounded-lg p-3">
+              We could not load your profile. Please check that the server is running. The rest of the dashboard is showing sample data.
+            </div>
+
+            <!-- Profile data container -->
+            <div id="profile-data" class="hidden space-y-4">
+              <!-- Grid: Account details -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">Name</p>
+                  <p id="profile-name" class="text-gray-800 font-semibold text-sm">—</p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">Email</p>
+                  <p id="profile-email" class="text-gray-800 text-sm break-all">—</p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">Department</p>
+                  <p id="profile-dept" class="text-gray-800 text-sm">—</p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">Semester</p>
+                  <p id="profile-semester" class="text-gray-800 text-sm">—</p>
+                </div>
+              </div>
+
+              <!-- Academic & Career details -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-3 border-t border-gray-100">
+                <div>
+                  <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">
+                    CGPA <span class="text-teal-600 font-normal lowercase">(self-declared)</span>
+                  </p>
+                  <p id="profile-cgpa" class="text-gray-800 font-bold text-sm">—</p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">Preferred Domain</p>
+                  <p id="profile-domain" class="text-gray-800 font-medium text-sm">—</p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">Target Career</p>
+                  <p id="profile-career" class="text-gray-800 font-medium text-sm">—</p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-0.5">Study Schedule</p>
+                  <p id="profile-study-time" class="text-gray-800 text-sm">—</p>
+                </div>
+              </div>
+
+              <!-- Interests -->
+              <div class="pt-3 border-t border-gray-100">
+                <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1.5">Interests</p>
+                <div id="profile-interests" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Skills -->
+              <div class="pt-3 border-t border-gray-100">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide">Skills</p>
+                  <span class="text-xs text-teal-600 font-medium">(self-declared)</span>
+                </div>
+                <div id="profile-skills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Links -->
+              <div class="pt-3 border-t border-gray-100">
+                <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1.5">Links</p>
+                <div id="profile-links" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Deleting note -->
+              <p class="text-xs text-gray-400 italic pt-2">
+                Deleting removes your profile data, not your account.
+              </p>
+            </div>
+          </div>
+
+          <!-- ── Summary Cards ────────────────────────────────── -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 text-center">
+              <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1">Career Readiness</p>
+              <p id="stat-readiness" class="text-2xl font-extrabold text-brand-700">—</p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 text-center">
+              <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1">Skills Tracked</p>
+              <p id="stat-skills" class="text-2xl font-extrabold text-teal-600">—</p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 text-center">
+              <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1">Courses In Progress</p>
+              <p id="stat-courses" class="text-2xl font-extrabold text-purple-600">—</p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 text-center">
+              <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1">Plan Completion</p>
+              <p id="stat-plan" class="text-2xl font-extrabold text-green-600">—</p>
+            </div>
+
+          </div>
+
+          <!-- ── Today's Focus ────────────────────────────────── -->
+          <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+            <h2 class="text-sm font-bold text-gray-700 mb-3">📌 Today's Focus</h2>
+            <ul id="today-focus-list" class="space-y-2">
+              <!-- Populated by dashboard.js -->
+            </ul>
+          </div>
+
+        </section>
+        <!-- /SECTION 1 — OVERVIEW -->
+
+
+        <!-- ════════════════════════════════════════════════════
+             SECTION 2 — CAREER RECOMMENDATIONS
+        ═════════════════════════════════════════════════════ -->
+        <section id="section-career" class="section-panel hidden" aria-labelledby="heading-career">
+
+          <h1 id="heading-career" class="text-2xl font-extrabold text-brand-800 mb-1">Career Recommendations</h1>
+          <p class="text-gray-500 text-sm mb-2">Based on your profile and skills, here are suggested career paths.</p>
+
+          <!-- Mandatory disclaimer -->
+          <div class="bg-blue-50 border border-blue-200 text-blue-700 text-xs font-medium px-4 py-2 rounded-lg mb-5">
+            ⚠️ Sample data. Guidance, not a guarantee.
+          </div>
+
+          <!-- Career cards grid -->
+          <div id="career-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Populated by dashboard.js -->
+          </div>
+
+        </section>
+        <!-- /SECTION 2 — CAREER RECOMMENDATIONS -->
+
+
+        <!-- ════════════════════════════════════════════════════
+             SECTION 3 — STUDY PLAN
+        ═════════════════════════════════════════════════════ -->
+        <section id="section-study-plan" class="section-panel hidden" aria-labelledby="heading-study-plan">
+
+          <h1 id="heading-study-plan" class="text-2xl font-extrabold text-brand-800 mb-1">Study Plan</h1>
+          <p class="text-gray-500 text-sm mb-5">Tick tasks as you complete them. Progress is not saved yet.</p>
+
+          <div id="study-plan-container">
+            <!-- Populated by dashboard.js -->
+          </div>
+
+        </section>
+        <!-- /SECTION 3 — STUDY PLAN -->
+
+
+        <!-- ════════════════════════════════════════════════════
+             SECTION 4 — COURSES (two tabs)
+        ═════════════════════════════════════════════════════ -->
+        <section id="section-courses" class="section-panel hidden" aria-labelledby="heading-courses">
+
+          <h1 id="heading-courses" class="text-2xl font-extrabold text-brand-800 mb-1">Courses</h1>
+          <p class="text-gray-500 text-sm mb-4">External learning resources and study materials.</p>
+
+          <!-- Tab bar -->
+          <div class="flex border-b border-gray-200 mb-5" role="tablist" aria-label="Courses tabs">
+
+            <button
+              id="tab-btn-external-links"
+              role="tab"
+              aria-selected="true"
+              aria-controls="tab-external-links"
+              data-tab-btn-group="courses"
+              data-tab-target="tab-external-links"
+              onclick="switchTab('courses', 'tab-external-links')"
+              class="px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-600 text-blue-700 -mb-px transition"
+            >
+              External Study Links
+            </button>
+
+            <button
+              id="tab-btn-study-materials"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-study-materials"
+              data-tab-btn-group="courses"
+              data-tab-target="tab-study-materials"
+              onclick="switchTab('courses', 'tab-study-materials')"
+              class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 -mb-px transition hover:text-gray-700"
+            >
+              Study Materials
+            </button>
+
+          </div>
+
+          <!-- Tab panel: External Study Links -->
+          <div id="tab-external-links" data-tab-group="courses" role="tabpanel" aria-labelledby="tab-btn-external-links">
+            <div id="external-links-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Populated by dashboard.js -->
+            </div>
+          </div>
+
+          <!-- Tab panel: Study Materials -->
+          <div id="tab-study-materials" data-tab-group="courses" role="tabpanel" aria-labelledby="tab-btn-study-materials" class="hidden">
+
+            <!-- Subject filter -->
+            <div class="flex items-center gap-3 mb-4">
+              <label for="material-filter" class="text-sm font-semibold text-gray-600 shrink-0">Filter by subject:</label>
+              <select
+                id="material-filter"
+                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+              >
+                <option value="All">All Subjects</option>
+                <option value="Programming">Programming</option>
+                <option value="DSA">DSA</option>
+                <option value="Database">Database</option>
+                <option value="Web Development">Web Development</option>
+                <option value="Machine Learning">Machine Learning</option>
+              </select>
+            </div>
+
+            <div id="study-materials-list" class="space-y-3">
+              <!-- Populated by dashboard.js -->
+            </div>
+          </div>
+
+        </section>
+        <!-- /SECTION 4 — COURSES -->
+
+
+        <!-- ════════════════════════════════════════════════════
+             SECTION 5 — JOBS
+        ═════════════════════════════════════════════════════ -->
+        <section id="section-jobs" class="section-panel hidden" aria-labelledby="heading-jobs">
+
+          <h1 id="heading-jobs" class="text-2xl font-extrabold text-brand-800 mb-1">Jobs &amp; Internships</h1>
+          <p class="text-gray-500 text-sm mb-2">Explore opportunities that match your current skill set.</p>
+
+          <!-- Mandatory disclaimer -->
+          <div class="bg-yellow-50 border border-yellow-200 text-yellow-700 text-xs font-medium px-4 py-2 rounded-lg mb-4">
+            ⚠️ Sample listings only. Live job data is planned for a future version.
+          </div>
+
+          <!-- Filters row -->
+          <div class="flex flex-wrap gap-3 mb-5">
+
+            <div class="flex items-center gap-2">
+              <label for="job-filter-type" class="text-sm font-semibold text-gray-600 shrink-0">Type:</label>
+              <select
+                id="job-filter-type"
+                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+              >
+                <option value="All">All</option>
+                <option value="Internship">Internship</option>
+                <option value="Full-time">Full-time</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="job-filter-location" class="text-sm font-semibold text-gray-600 shrink-0">Location:</label>
+              <select
+                id="job-filter-location"
+                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+              >
+                <option value="All">All</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="On-site">On-site</option>
+              </select>
+            </div>
+
+          </div>
+
+          <!-- Job cards -->
+          <div id="jobs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Populated by dashboard.js -->
+          </div>
+
+        </section>
+        <!-- /SECTION 5 — JOBS -->
+
+
+        <!-- ════════════════════════════════════════════════════
+             SECTION 6 — PROGRESS TRACKING (two tabs)
+        ═════════════════════════════════════════════════════ -->
+        <section id="section-progress" class="section-panel hidden" aria-labelledby="heading-progress">
+
+          <h1 id="heading-progress" class="text-2xl font-extrabold text-brand-800 mb-1">Progress Tracking</h1>
+          <p class="text-gray-500 text-sm mb-4">Track your overall progress and identify skill gaps.</p>
+
+          <!-- Mandatory disclaimer -->
+          <div class="bg-blue-50 border border-blue-200 text-blue-700 text-xs font-medium px-4 py-2 rounded-lg mb-4">
+            ⚠️ Sample data. Guidance, not a guarantee.
+          </div>
+
+          <!-- Tab bar -->
+          <div class="flex border-b border-gray-200 mb-5" role="tablist" aria-label="Progress tracking tabs">
+
+            <button
+              id="tab-btn-overall-progress"
+              role="tab"
+              aria-selected="true"
+              aria-controls="tab-overall-progress"
+              data-tab-btn-group="progress"
+              data-tab-target="tab-overall-progress"
+              onclick="switchTab('progress', 'tab-overall-progress')"
+              class="px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-600 text-blue-700 -mb-px transition"
+            >
+              Overall Progress
+            </button>
+
+            <button
+              id="tab-btn-skill-gap"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-skill-gap"
+              data-tab-btn-group="progress"
+              data-tab-target="tab-skill-gap"
+              onclick="switchTab('progress', 'tab-skill-gap')"
+              class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 -mb-px transition hover:text-gray-700"
+            >
+              Skill Gap Analysis
+            </button>
+
+          </div>
+
+          <!-- Tab panel: Overall Progress -->
+          <div id="tab-overall-progress" data-tab-group="progress" role="tabpanel" aria-labelledby="tab-btn-overall-progress">
+
+            <!-- Progress ring and weekly bars side by side on wide screens -->
+            <div class="flex flex-col sm:flex-row gap-6 items-start">
+
+              <!-- Progress ring (SVG) -->
+              <div class="flex flex-col items-center bg-white rounded-xl border border-gray-100 shadow-sm p-6 w-full sm:w-48 shrink-0">
+                <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+                  <!-- Background track -->
+                  <circle cx="60" cy="60" r="54" fill="none" stroke="#e5e7eb" stroke-width="10"/>
+                  <!-- Filled arc — animated by dashboard.js -->
+                  <circle
+                    id="progress-ring-fill"
+                    cx="60" cy="60" r="54"
+                    fill="none"
+                    stroke="url(#ringGrad)"
+                    stroke-width="10"
+                    stroke-linecap="round"
+                    style="stroke-dasharray:339.3 339.3; stroke-dashoffset:339.3;"
+                  />
+                  <defs>
+                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#1d4ed8"/>
+                      <stop offset="100%" stop-color="#14b8a6"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <p id="progress-ring-label" class="text-2xl font-extrabold text-brand-700 -mt-2">0%</p>
+                <p class="text-xs text-gray-400 mt-1 text-center">Overall completion</p>
+              </div>
+
+              <!-- Weekly bars -->
+              <div class="flex-1 bg-white rounded-xl border border-gray-100 shadow-sm p-5 w-full">
+                <h2 class="text-sm font-bold text-gray-700 mb-4">Weekly Progress</h2>
+                <div id="weekly-progress-list">
+                  <!-- Populated by dashboard.js -->
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Tab panel: Skill Gap Analysis -->
+          <div id="tab-skill-gap" data-tab-group="progress" role="tabpanel" aria-labelledby="tab-btn-skill-gap" class="hidden">
+
+            <!-- Career target selector -->
+            <div class="flex flex-wrap items-center gap-3 mb-3">
+              <label for="skill-gap-career" class="text-sm font-semibold text-gray-600 shrink-0">Target career:</label>
+              <select
+                id="skill-gap-career"
+                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+              >
+                <!-- Options populated by dashboard.js from skillGapSamples keys -->
+              </select>
+            </div>
+
+            <!-- Summary line -->
+            <p id="skill-gap-summary" class="text-sm text-gray-600 font-medium mb-4"></p>
+
+            <!-- Skill rows -->
+            <div id="skill-gap-container">
+              <!-- Populated by dashboard.js -->
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap gap-3 mt-4 text-xs font-semibold">
+              <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-full bg-teal-500"></span> Your level</span>
+              <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-full bg-blue-400"></span> Required level</span>
+              <span class="flex items-center gap-1.5 text-green-600">● Strong</span>
+              <span class="flex items-center gap-1.5 text-yellow-700">● Needs work</span>
+              <span class="flex items-center gap-1.5 text-red-600">● Missing</span>
+            </div>
+
+          </div>
+
+        </section>
+        <!-- /SECTION 6 — PROGRESS TRACKING -->
+
+
+        <!-- ════════════════════════════════════════════════════
+             SECTION 7 — AI ASSISTANT (placeholder)
+        ═════════════════════════════════════════════════════ -->
+        <section id="section-ai-assistant" class="section-panel hidden" aria-labelledby="heading-ai">
+
+          <h1 id="heading-ai" class="text-2xl font-extrabold text-brand-800 mb-5">AI Assistant</h1>
+
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 text-center max-w-md mx-auto">
+            <!-- Sparkle icon -->
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-brand-600 to-teal-500 flex items-center justify-center">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold text-gray-700 mb-2">AI Assistant is coming in a future version.</h2>
+            <p class="text-sm text-gray-400">
+              Soon you will be able to ask questions about your career path, get study suggestions, and more — all powered by AI.
+            </p>
+            <span class="inline-block mt-4 px-3 py-1 bg-teal-100 text-teal-700 text-xs font-bold rounded-full">Coming Soon</span>
+          </div>
+
+        </section>
+        <!-- /SECTION 7 — AI ASSISTANT -->
+
+      </div>
+    </main>
+    <!-- /MAIN CONTENT AREA -->
+
+  </div>
+  <!-- /PAGE BODY -->
+
+  <!-- ════════════════════════════════════════════════════════════
+       FOOTER
+  ═════════════════════════════════════════════════════════════ -->
+  <footer class="py-3 text-center text-gray-400 text-xs border-t border-gray-100 shrink-0">
+    &copy; 2025 SkillMirror &middot; MIT Academy of Engineering, Pune &middot;
+    <em>For guidance only &mdash; not a guarantee of any career outcome.</em>
+  </footer>
+
+  <!-- ════════════════════════════════════════════════════════════
+       SCRIPTS — order matters: api.js → dashboard-data.js → dashboard.js
+  ═════════════════════════════════════════════════════════════ -->
+  <script src="../js/api.js"></script>
+  <script src="../js/dashboard-data.js"></script>
+  <script src="../js/dashboard.js"></script>
+
+</body>
+</html>

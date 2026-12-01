@@ -1,0 +1,36 @@
+# .gitignore
+
+# ── Python ─────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# ── Virtual environments ────────────────────────────────────────────
+venv/
+.venv/
+env/
+.env/
+
+# ── Environment / secrets ───────────────────────────────────────────
+.env
+
+# ── Database file ───────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Uploaded documents (future feature) ────────────────────────────
+uploads/
+
+# ── IDE / OS ────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.DS_Store
+Thumbs.db
+
+# ── Distribution / build ────────────────────────────────────────────
+dist/
+build/
+*.egg-info/

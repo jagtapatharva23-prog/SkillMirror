@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO -->
+  <title>Tell us about yourself — SkillMirror</title>
+  <meta name="description" content="Set up your self-declared academic profile and study goals on SkillMirror." />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    /* Tailwind configuration — matches auth.html and dashboard.html */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50:  "#eff6ff",
+              100: "#dbeafe",
+              500: "#3b82f6",
+              600: "#1d4ed8",
+              700: "#1e40af",
+              800: "#1e3a8a",
+              900: "#1e2e6b",
+            },
+            teal: {
+              400: "#2dd4bf",
+              500: "#14b8a6",
+              600: "#0d9488",
+            },
+          },
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      background: linear-gradient(135deg, #1e2e6b 0%, #1e40af 40%, #0d9488 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 8s ease infinite;
+      min-height: 100vh;
+    }
+
+    @keyframes gradientShift {
+      0%   { background-position: 0%   50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0%   50%; }
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      border-radius: 1.25rem;
+    }
+
+    .form-card {
+      background: #ffffff;
+      border-radius: 1.25rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 0.625rem 0.875rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 0.5rem;
+      font-size: 0.9375rem;
+      color: #1e293b;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      background: #f8fafc;
+    }
+
+    .field-input:focus {
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+      background: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: linear-gradient(90deg, #1e40af, #0d9488);
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      border-radius: 0.625rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 0.375rem;
+    }
+
+    .message-box {
+      display: none;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .message-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .message-success {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      display: inline-block;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.4); }
+    }
+  </style>
+</head>
+
+<body class="flex flex-col min-h-screen text-gray-800">
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════════════════════════════════ -->
+  <header class="w-full py-5 px-4 flex flex-col items-center text-center">
+    <!-- Logo mark + name -->
+    <div class="glass-card px-5 py-2.5 inline-flex items-center gap-2.5 mb-2.5">
+      <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="url(#iconGrad)"/>
+        <path d="M18 8 L28 28 H8 Z" fill="rgba(255,255,255,0.9)"/>
+        <circle cx="18" cy="14" r="3" fill="#2dd4bf"/>
+        <defs>
+          <linearGradient id="iconGrad" x1="0" y1="0" x2="36" y2="36">
+            <stop offset="0%" stop-color="#1e40af"/>
+            <stop offset="100%" stop-color="#0d9488"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="text-white text-xl font-extrabold tracking-tight">SkillMirror</span>
+    </div>
+
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-1">
+      Tell us about yourself
+    </h1>
+    <p class="text-white/80 text-xs sm:text-sm max-w-md">
+      Two short steps. This helps us give you better career guidance.
+    </p>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       MAIN FORM CARD
+  ════════════════════════════════════════════════════════════════════ -->
+  <main class="flex-1 flex items-start justify-center px-4 pb-12">
+    <div class="form-card w-full max-w-2xl p-6 sm:p-8">
+
+      <!-- Loading state -->
+      <div id="page-loading" class="flex flex-col items-center justify-center py-12 gap-3 text-gray-500">
+        <svg class="animate-spin w-8 h-8 text-brand-600" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+        </svg>
+        <p class="text-sm font-medium">Loading profile options…</p>
+      </div>
+
+      <!-- Friendly error state -->
+      <div id="page-error" class="hidden bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm rounded-lg p-4 mb-4">
+        <p id="page-error-text">Unable to load profile data. Please make sure the server is running and try again.</p>
+        <button
+          type="button"
+          onclick="window.location.reload()"
+          class="mt-3 px-3 py-1.5 bg-yellow-600 text-white rounded font-medium text-xs hover:bg-yellow-700 transition"
+        >
+          Try Again
+        </button>
+      </div>
+
+      <!-- Main form wrapper (hidden until options load) -->
+      <div id="form-wrapper" class="hidden">
+
+        <!-- Read-only account info box -->
+        <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3.5 mb-5">
+          <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-800 mb-1.5">
+            <svg class="w-3.5 h-3.5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            From your account
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm text-gray-700">
+            <div>
+              <span class="text-gray-400">Name:</span>
+              <span id="account-name" class="font-semibold text-gray-800"></span>
+            </div>
+            <div>
+              <span class="text-gray-400">Department:</span>
+              <span id="account-dept" class="font-semibold text-gray-800"></span>
+            </div>
+            <div>
+              <span class="text-gray-400">Semester:</span>
+              <span id="account-sem" class="font-semibold text-gray-800"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress bar and step indicator -->
+        <div class="mb-6">
+          <div class="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-brand-700 mb-1.5">
+            <span id="step-label">Step 1 of 2: Your profile</span>
+            <span id="step-progress-text">50%</span>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2">
+            <div id="progress-bar-fill" class="bg-gradient-to-r from-brand-600 to-teal-500 h-2 rounded-full transition-all duration-300" style="width: 50%;"></div>
+          </div>
+        </div>
+
+        <form id="profile-form" novalidate>
+
+          <!-- ═════════════════════════════════════════════════════════
+               STEP 1: YOUR PROFILE
+          ══════════════════════════════════════════════════════════ -->
+          <div id="step-1-panel" class="space-y-5">
+
+            <div class="border-b border-gray-100 pb-2">
+              <h2 class="text-lg font-bold text-gray-800">Your profile</h2>
+              <p class="text-xs text-gray-500">Tell us about your current academics and interests.</p>
+            </div>
+
+            <!-- Message box for Step 1 -->
+            <div id="step-1-message" class="message-box" role="alert" aria-live="polite"></div>
+
+            <!-- Current CGPA -->
+            <div>
+              <label for="input-cgpa" class="field-label">Current CGPA (0 to 10) <span class="text-red-500">*</span></label>
+              <input
+                id="input-cgpa"
+                type="number"
+                step="0.01"
+                min="0"
+                max="10"
+                class="field-input"
+                placeholder="e.g. 8.45"
+                required
+              />
+              <p class="text-xs text-gray-400 mt-1">Enter your latest cumulative GPA on a 10-point scale.</p>
+            </div>
+
+            <!-- Preferred domain -->
+            <div>
+              <label for="select-preferred-domain" class="field-label">Preferred domain <span class="text-red-500">*</span></label>
+              <select id="select-preferred-domain" class="field-input" required>
+                <option value="">Select your preferred domain</option>
+              </select>
+            </div>
+
+            <!-- Target career -->
+            <div>
+              <label for="select-target-career" class="field-label">Target career</label>
+              <select id="select-target-career" class="field-input">
+                <option value="">Not sure yet</option>
+              </select>
+              <p class="text-xs text-gray-400 mt-1">Leave as "Not sure yet" if you are still exploring options.</p>
+            </div>
+
+            <!-- Interest areas -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="field-label mb-0">Interest areas (1 to 5) <span class="text-red-500">*</span></label>
+                <span id="interests-counter" class="text-xs font-bold text-brand-700">0 of 5 selected</span>
+              </div>
+              <p class="text-xs text-gray-500 mb-2.5">Select up to 5 areas that match what you enjoy working on.</p>
+              <div id="interests-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- Checkboxes populated by JS -->
+              </div>
+            </div>
+
+            <!-- Skills -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="field-label mb-0">Skills (0 to 10)</label>
+                <span id="skills-counter" class="text-xs font-bold text-brand-700">0 of 10 selected</span>
+              </div>
+              <p class="text-xs text-gray-500 mb-2.5">Skip this if you have no skills yet. When ticked, choose your proficiency level.</p>
+              <div id="skills-categories-container" class="space-y-4">
+                <!-- Grouped checkboxes populated by JS -->
+              </div>
+            </div>
+
+            <!-- Step 1 Next Button -->
+            <div class="pt-3">
+              <button
+                type="button"
+                id="btn-next-step"
+                class="btn-primary"
+              >
+                Next: Goals &amp; links &rarr;
+              </button>
+            </div>
+
+          </div><!-- /step-1-panel -->
+
+
+          <!-- ═════════════════════════════════════════════════════════
+               STEP 2: GOALS AND LINKS
+          ══════════════════════════════════════════════════════════ -->
+          <div id="step-2-panel" class="hidden space-y-5">
+
+            <div class="border-b border-gray-100 pb-2">
+              <h2 class="text-lg font-bold text-gray-800">Goals and links</h2>
+              <p class="text-xs text-gray-500">Set your study expectations and share your portfolio or profiles.</p>
+            </div>
+
+            <!-- Message box for Step 2 -->
+            <div id="step-2-message" class="message-box" role="alert" aria-live="polite"></div>
+
+            <!-- Study time per week -->
+            <div>
+              <label for="input-study-hours" class="field-label">Study time per week (in hours) <span class="text-red-500">*</span></label>
+              <input
+                id="input-study-hours"
+                type="number"
+                min="1"
+                max="60"
+                class="field-input"
+                placeholder="e.g. 15"
+                required
+              />
+              <p class="text-xs text-gray-400 mt-1">Whole number between 1 and 60 hours per week.</p>
+            </div>
+
+            <!-- Target month -->
+            <div>
+              <label for="input-target-month" class="field-label">Target month (optional)</label>
+              <input
+                id="input-target-month"
+                type="month"
+                class="field-input"
+              />
+              <p class="text-xs text-gray-400 mt-1">For example, when you want to be ready for an internship.</p>
+            </div>
+
+            <!-- LinkedIn Profile -->
+            <div>
+              <label for="input-linkedin" class="field-label">LinkedIn profile link (optional)</label>
+              <input
+                id="input-linkedin"
+                type="url"
+                maxlength="300"
+                class="field-input"
+                placeholder="https://www.linkedin.com/in/your-profile"
+              />
+            </div>
+
+            <!-- GitHub Profile -->
+            <div>
+              <label for="input-github" class="field-label">GitHub profile link (optional)</label>
+              <input
+                id="input-github"
+                type="url"
+                maxlength="300"
+                class="field-input"
+                placeholder="https://github.com/your-username"
+              />
+            </div>
+
+            <!-- Project Links (Up to 3) -->
+            <div>
+              <label class="field-label mb-1">Project links (up to 3)</label>
+              <p class="text-xs text-gray-500 mb-2">GitHub repositories, hosted demos, or project reports.</p>
+              <div class="space-y-2.5">
+                <!-- Project link 1 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input id="proj-label-0" type="text" maxlength="40" class="field-input" placeholder="Label (e.g. Web App)" />
+                  <input id="proj-url-0" type="url" maxlength="300" class="field-input sm:col-span-2" placeholder="https://..." />
+                </div>
+                <!-- Project link 2 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input id="proj-label-1" type="text" maxlength="40" class="field-input" placeholder="Label (e.g. ML Demo)" />
+                  <input id="proj-url-1" type="url" maxlength="300" class="field-input sm:col-span-2" placeholder="https://..." />
+                </div>
+                <!-- Project link 3 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input id="proj-label-2" type="text" maxlength="40" class="field-input" placeholder="Label (e.g. IoT Project)" />
+                  <input id="proj-url-2" type="url" maxlength="300" class="field-input sm:col-span-2" placeholder="https://..." />
+                </div>
+              </div>
+            </div>
+
+            <!-- Other Links (Up to 3) -->
+            <div>
+              <label class="field-label mb-1">Other links (up to 3)</label>
+              <p class="text-xs text-gray-500 mb-2">Portfolio, certificates, Kaggle, LeetCode, or personal blog.</p>
+              <div class="space-y-2.5">
+                <!-- Other link 1 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input id="other-label-0" type="text" maxlength="40" class="field-input" placeholder="Label (e.g. Portfolio)" />
+                  <input id="other-url-0" type="url" maxlength="300" class="field-input sm:col-span-2" placeholder="https://..." />
+                </div>
+                <!-- Other link 2 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input id="other-label-1" type="text" maxlength="40" class="field-input" placeholder="Label (e.g. Kaggle)" />
+                  <input id="other-url-1" type="url" maxlength="300" class="field-input sm:col-span-2" placeholder="https://..." />
+                </div>
+                <!-- Other link 3 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input id="other-label-2" type="text" maxlength="40" class="field-input" placeholder="Label (e.g. Certificate)" />
+                  <input id="other-url-2" type="url" maxlength="300" class="field-input sm:col-span-2" placeholder="https://..." />
+                </div>
+              </div>
+            </div>
+
+            <!-- Consent Checkbox -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-3.5">
+              <div class="flex items-start gap-3">
+                <input
+                  id="consent-checkbox"
+                  type="checkbox"
+                  class="w-4 h-4 accent-brand-600 cursor-pointer mt-0.5 shrink-0"
+                  required
+                />
+                <label for="consent-checkbox" class="text-xs text-gray-700 cursor-pointer leading-relaxed">
+                  I agree that SkillMirror may store my CGPA, skills, interests, study time and the links I enter, to give me career guidance. I can edit or delete this data at any time. This guidance is decision support, not a guarantee.
+                </label>
+              </div>
+            </div>
+
+            <!-- Mandatory ethics disclaimer lines -->
+            <div class="text-xs text-gray-500 space-y-1 bg-gray-50 p-3 rounded-lg border border-gray-100">
+              <p>Everything on this page is self-declared. Your marks are never the only factor.</p>
+              <p>We do not ask for gender, caste, religion, address or phone number.</p>
+            </div>
+
+            <!-- Step 2 Action Buttons -->
+            <div class="flex items-center gap-3 pt-3">
+              <button
+                type="button"
+                id="btn-back-step"
+                class="px-5 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition"
+              >
+                Back
+              </button>
+              <button
+                type="submit"
+                id="btn-submit-profile"
+                class="btn-primary flex-1"
+              >
+                Save and continue
+              </button>
+            </div>
+
+          </div><!-- /step-2-panel -->
+
+        </form>
+
+      </div><!-- /form-wrapper -->
+
+    </div><!-- /form-card -->
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════════════════════════════ -->
+  <footer class="py-4 text-center text-white/50 text-xs">
+    &copy; 2025 SkillMirror · MIT Academy of Engineering, Pune ·
+    <em>For guidance only — not a guarantee of any career outcome.</em>
+  </footer>
+
+  <!-- Scripts: api.js must load before profile-setup.js -->
+  <script src="../js/api.js"></script>
+  <script src="../js/profile-setup.js"></script>
+</body>
+</html>
